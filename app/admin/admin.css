@@ -111,7 +111,7 @@ button.a-card:hover { border-color: #6e757d; }
 /* ---------- sign in ---------- */
 .a-signin { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: #101215; color: #e9ecef; }
 .a-signin-card { max-width: 380px; padding: 28px; display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
-.a-signin-card svg { align-self: center; }
+.a-signin-card svg, .a-signin-card .logo { align-self: center; }
 .a-signin-card .a-link { align-self: center; }
 
 /* ---------- overview ---------- */

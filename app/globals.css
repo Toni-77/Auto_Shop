@@ -1,6 +1,8 @@
 /* DNA Motor Works — metallic theme */
 
+/* The site is already dark: tells phones not to force their own dark colors on it. */
 :root {
+  color-scheme: dark;
   --font-display: 'Bebas Neue', Impact, sans-serif;
   --font-condensed: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --font-body: 'Barlow', system-ui, sans-serif;
@@ -54,6 +56,12 @@ button { font: inherit; }
 }
 .chrome { background-image: var(--chrome); }
 .gold { background-image: var(--gold-metal); }
+/* Phones: solid lettering. Some phone browsers darken the metal gradient until the words disappear. */
+@media (max-width: 860px) {
+  .chrome, .gold { background-image: none; -webkit-background-clip: border-box; background-clip: border-box; }
+  .chrome { color: #f1f3f5; }
+  .gold { color: #ecca57; }
+}
 .h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(46px, 6vw, 80px); line-height: 0.95; }
 .h3 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 34px; letter-spacing: 0.06em; }
 .eyebrow { font-family: var(--font-condensed); font-weight: 600; font-size: 14px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
@@ -111,7 +119,7 @@ button { font: inherit; }
 @media (max-width: 860px) {
   .site-header { justify-content: center; padding-top: 4px; padding-bottom: 4px; }
   .hdr-left, .hdr-right { display: none; }
-  .hdr-logo svg { width: 140px; height: 70px; }
+  .hdr-logo img { width: 176px; height: 88px; }
 }
 
 /* ---------- Hero ---------- */
@@ -162,7 +170,7 @@ button { font: inherit; }
   background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px), linear-gradient(160deg, #d9dde1 0%, #8c939b 45%, #c1c6cc 70%, #7a8189 100%);
   border: 1px solid #e6e9ec; box-shadow: inset 0 0 0 6px rgba(0, 0, 0, 0.12), 0 18px 40px rgba(0, 0, 0, 0.6);
 }
-.steel-plate svg { width: 100%; height: auto; }
+.steel-plate img { width: 100%; height: auto; }
 .plate-caption { font-family: var(--font-display); font-size: 32px; letter-spacing: 0.12em; color: #1b1e22; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
 .about-text { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
 .about-text p { margin: 0; color: var(--text-2); font-size: 17px; line-height: 1.7; }
@@ -332,3 +340,13 @@ button { font: inherit; }
 .q-foot { padding: 16px 24px calc(18px + env(safe-area-inset-bottom)); border-top: 1px solid #2a2a2a; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #121417; }
 .q-next { flex: 1; }
 .q-call { width: 100%; text-align: center; padding: 8px 0; font-size: 15px; color: #e67e22; }
+
+/* ---------- Phones: lighter, more even silver ----------
+   If a phone still forces dark mode, it flips the whole surface instead of leaving a pale band behind white text. */
+@media (max-width: 860px) {
+  :root { --silver-metal: linear-gradient(180deg, #fafbfc 0%, #e0e4e8 50%, #d8dce0 52%, #eef0f2 100%); }
+  .steel-strip { background: linear-gradient(180deg, #eceef0 0%, #d8dce0 50%, #e4e7ea 100%); }
+  .badge-silver { background: var(--silver-metal); }
+  .steel-plate { background: linear-gradient(160deg, #eceef0 0%, #d8dce0 45%, #e4e7ea 70%, #d8dce0 100%); }
+  .badge-gold { background: linear-gradient(180deg, #fff1a8 0%, #f3dc80 50%, #f7e59a 100%); }
+}
