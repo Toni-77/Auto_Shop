@@ -1,7 +1,11 @@
-# Netlify builds this as a Next.js site automatically.
+# Netlify builds this as a Next.js site.
 [build]
   command = "npm run build"
   publish = ".next"
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Use Netlify's Next.js runtime (server pages, quote form, admin).
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
