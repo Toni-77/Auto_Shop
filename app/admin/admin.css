@@ -300,3 +300,19 @@ button.a-card:hover { border-color: #6e757d; }
 .a-link-danger { color: #ff9a8a; }
 .a-delete { border-color: #8a2a1f; }
 .a-delete p { margin: 0 0 10px; color: #ffd9d3; }
+
+/* ---------- reviews ---------- */
+.r-sub { margin: 4px 0 0; }
+.r-totals { margin-bottom: 16px; }
+.r-totals-row { display: grid; grid-template-columns: 110px minmax(0, 200px) auto; gap: 10px; align-items: end; justify-content: start; }
+.r-totals-row .a-field { margin-bottom: 0; }
+.r-totals-row .a-btn { min-height: 46px; }
+.r-hint { margin: 10px 0 0; }
+.r-item.is-hidden .a-strong, .r-item.is-hidden .r-meta, .r-item.is-hidden .r-text { opacity: 0.55; }
+.r-meta { margin: 2px 0 8px; font-size: 15px; }
+.r-text { margin: 0 0 12px; max-width: 80ch; line-height: 1.5; color: #e1e5e9; white-space: pre-line; overflow-wrap: anywhere; }
+.r-actions { display: flex; align-items: center; gap: 8px; }
+.r-actions .r-del { margin-left: auto; min-height: 40px; }
+.r-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 860px) { .a-tabs-bottom button { min-width: 0; padding: 0 2px; letter-spacing: 0.04em; } }
+@media (max-width: 400px) { .r-actions { gap: 6px; } .r-actions .a-btn { padding: 0 10px; } }

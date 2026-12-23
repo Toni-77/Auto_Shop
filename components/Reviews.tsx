@@ -20,8 +20,10 @@ function Stars({ rating }: { rating: number }) {
 export function Reviews({ data }: { data: ReviewData }) {
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
-  // Repeat the list so the scroll loops without a gap.
-  const loop = [...data.reviews, ...data.reviews];
+  // Repeat the list so the scroll loops without a gap, even with only one or two reviews.
+  const shown = data.reviews.length;
+  const half = shown ? Array.from({ length: Math.ceil(5 / shown) }, () => data.reviews).flat() : [];
+  const loop = [...half, ...half];
 
   return (
     <section id="reviews" className="section reviews">
@@ -36,15 +38,15 @@ export function Reviews({ data }: { data: ReviewData }) {
         </span>
       </a>
 
-      <div
+      {shown > 0 && <div
         className={`rv-wrap${paused || held ? ' is-paused' : ''}`}
         onTouchStart={() => setHeld(true)}
         onTouchEnd={() => setHeld(false)}
         onTouchCancel={() => setHeld(false)}
       >
-        <ul className="rv-track" style={{ animationDuration: `${data.reviews.length * 14}s` }}>
+        <ul className="rv-track" style={{ animationDuration: `${half.length * 14}s` }}>
           {loop.map((r, i) => (
-            <li key={i} className="rv-card plate" aria-hidden={i >= data.reviews.length ? true : undefined}>
+            <li key={i} className="rv-card plate" aria-hidden={i >= shown ? true : undefined}>
               <span className="rivet tl" /><span className="rivet tr" />
               <Stars rating={r.rating} />
               <p className="rv-text">{r.text}</p>
@@ -59,7 +61,7 @@ export function Reviews({ data }: { data: ReviewData }) {
                 )}
                 <span className="rv-who">
                   {r.authorUrl ? (
-                    <a href={r.authorUrl} target="_blank" rel="noopener" tabIndex={i >= data.reviews.length ? -1 : undefined}>{r.author}</a>
+                    <a href={r.authorUrl} target="_blank" rel="noopener" tabIndex={i >= shown ? -1 : undefined}>{r.author}</a>
                   ) : (
                     <span className="rv-name">{r.author}</span>
                   )}
@@ -69,12 +71,12 @@ export function Reviews({ data }: { data: ReviewData }) {
             </li>
           ))}
         </ul>
-      </div>
+      </div>}
 
       <div className="rv-actions">
-        <button type="button" className="btn btn-ghost btn-sm" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+        {shown > 0 && <button type="button" className="btn btn-ghost btn-sm" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
           {paused ? 'Play reviews' : 'Pause reviews'}
-        </button>
+        </button>}
         <a className="btn btn-silver btn-sm" href={data.googleUrl} target="_blank" rel="noopener">See all on Google</a>
         <a className="btn btn-red btn-sm" href={data.writeReviewUrl} target="_blank" rel="noopener">Leave us a review</a>
       </div>

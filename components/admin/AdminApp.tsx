@@ -18,6 +18,7 @@ import OverviewScreen from './OverviewScreen';
 import QuotesScreen from './QuotesScreen';
 import CalendarScreen from './CalendarScreen';
 import CustomersScreen from './CustomersScreen';
+import ReviewsScreen from './ReviewsScreen';
 import AppointmentForm from './AppointmentForm';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
@@ -25,13 +26,14 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'quotes', label: 'Quotes', icon: 'M4 4h16v16H4zM8 9h8M8 13h8M8 17h5' },
   { id: 'calendar', label: 'Calendar', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
   { id: 'customers', label: 'Customers', icon: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 4a4 4 0 010 7M22 21a7 7 0 00-4-6' },
+  { id: 'reviews', label: 'Reviews', icon: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z' },
 ];
 
-function SignIn() {
+function SignIn({ notice }: { notice: string | null }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ text: string; ok?: boolean } | null>(null);
+  const [msg, setMsg] = useState<{ text: string; ok?: boolean } | null>(notice ? { text: notice } : null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -86,6 +88,7 @@ function SignIn() {
 
 export default function AdminApp() {
   const [user, setUser] = useState<AdminUser | null | undefined>(undefined);
+  const [signOutNotice, setSignOutNotice] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('overview');
   const [quoteId, setQuoteId] = useState<string | null>(null);
   const [customerKey, setCustomerKey] = useState<string | null>(null);
@@ -109,6 +112,7 @@ export default function AdminApp() {
       try {
         const res = await fn(await adminToken());
         if (!res.ok && res.signedOut) {
+          setSignOutNotice(res.error); // tell them why they are back at the sign-in screen
           await adminSignOut();
         }
         return res;
@@ -158,7 +162,7 @@ export default function AdminApp() {
   );
 
   if (user === undefined) return <main className="a-signin" aria-busy="true" />;
-  if (!user) return <SignIn />;
+  if (!user) return <SignIn notice={signOutNotice} />;
 
   return (
     <AdminContext.Provider value={ctx}>
@@ -175,7 +179,7 @@ export default function AdminApp() {
           </nav>
           <div className="a-who">
             <span>{user.email}</span>
-            <button type="button" className="a-btn a-btn-sm" onClick={() => adminSignOut()}>Sign out</button>
+            <button type="button" className="a-btn a-btn-sm" onClick={() => { setSignOutNotice(null); adminSignOut(); }}>Sign out</button>
           </div>
         </header>
 
@@ -186,6 +190,7 @@ export default function AdminApp() {
             <CalendarScreen version={dataVersion} jumpTo={calendarJump} clearJump={() => setCalendarJump(null)} />
           )}
           {tab === 'customers' && <CustomersScreen openKey={customerKey} setOpenKey={setCustomerKey} version={dataVersion} />}
+          {tab === 'reviews' && <ReviewsScreen />}
         </main>
 
         <nav className="a-tabs a-tabs-bottom" aria-label="Admin sections">

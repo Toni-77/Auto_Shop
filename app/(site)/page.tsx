@@ -7,8 +7,7 @@ import { getReviews } from '@/lib/reviews';
 import { DIRECTIONS_URL, MAP_EMBED_URL, SHOP } from '@/lib/shop-info';
 
 // Reviews come from Google on each visit, so this page is rendered per request.
-export const dynamic = 'force-dynamic';
-
+export const revalidate = 300;
 const SERVICES = [
   { icon: 'engine', name: 'Engine Repair', desc: 'Full diagnostics and repair for all engine makes and models. Fixed right the first time.' },
   { icon: 'brakes', name: 'Brake Service', desc: 'Pads, rotors, fluid flushes and full brake system inspections.' },

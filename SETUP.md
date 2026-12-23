@@ -77,10 +77,10 @@ If you buy a domain later, verify it in Resend and alerts can go to more address
 
 ## 4. Google reviews
 
-The site shows the rating (5.0), review count (55) and 5 reviews saved in
-`lib/reviews.ts`. When your rating or count changes on Google, update `SAVED_RATING`
-and `SAVED_COUNT` at the top of that file (and swap in newer reviews if you like,
-copied word for word), then push.
+Change the rating, review count and reviews on the admin page: **Reviews** tab. Changes
+go live right away, no code or push needed. Copy reviews word for word from Google.
+They are saved in Firestore (`site/reviews`). Until you save something there, the site
+shows the starting list in `lib/reviews.ts`.
 
 **Optional, not free:** the site can load reviews live from Google instead. That needs
 a Google Cloud billing account (credit card) for the Places API. If you ever want it:
@@ -189,7 +189,7 @@ and `git add -A` will record it as deleted.
 |---|---|
 | Phone, address, hours, reply promise | `lib/shop-info.ts` |
 | Quote choices (services, symptoms) | `lib/quote-options.ts` |
-| Google rating, count and reviews | `lib/reviews.ts` |
+| Google rating, count and reviews | Admin page → Reviews |
 | Page text and sections | `app/page.tsx` |
 | Colors and styles | `app/globals.css` |
 | Logo | `components/Logo.tsx` (PNG copy: `public/logo.png`) |

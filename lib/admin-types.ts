@@ -161,6 +161,46 @@ export type CustomerInput = {
 /** Another card already uses this phone number. */
 export type PhoneConflict = { customerId: string; name: string; phone: string; quotes: number; visits: number };
 
+/** One Google review shown on the website, copied by hand on the Reviews screen. */
+export type SavedReview = {
+  id: string;
+  author: string;
+  rating: number; // 1-5
+  posted: string; // YYYY-MM, so "3 months ago" stays correct as time passes
+  text: string;
+  hidden: boolean;
+};
+
+export type ReviewSettings = {
+  rating: number; // the shop's overall Google rating
+  count: number; // how many Google reviews in total
+  reviews: SavedReview[]; // in the order shown on the website
+};
+
+export type ReviewSettingsView = ReviewSettings & {
+  /** Changes on every save; sent back so two people can't overwrite each other. */
+  version: string;
+  updatedAt: string | null; // ISO
+  updatedBy: string;
+};
+
+export const MAX_REVIEWS = 30;
+
+export function monthsSince(posted: string, now = new Date()): number {
+  const [y, m] = posted.split('-').map(Number);
+  return Math.max(0, now.getFullYear() * 12 + now.getMonth() - (y * 12 + m - 1));
+}
+
+/** "3 months ago", worded the way Google does. */
+export function postedLabel(posted: string): string {
+  const n = monthsSince(posted);
+  if (n === 0) return 'this month';
+  if (n === 1) return 'a month ago';
+  if (n < 12) return `${n} months ago`;
+  if (n < 24) return 'a year ago';
+  return `${Math.floor(n / 12)} years ago`;
+}
+
 export type Result<T = null> =
   | { ok: true; data: T; warning?: string }
   | { ok: false; error: string; signedOut?: boolean; warning?: string; conflict?: PhoneConflict };

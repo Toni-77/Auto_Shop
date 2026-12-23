@@ -7,7 +7,7 @@ import type { Appointment, QuoteStatus, Result, Vehicle } from '@/lib/admin-type
 import { STATUS_LABELS, carName } from '@/lib/admin-types';
 import { SHOP } from '@/lib/shop-info';
 
-export type Tab = 'overview' | 'quotes' | 'calendar' | 'customers';
+export type Tab = 'overview' | 'quotes' | 'calendar' | 'customers' | 'reviews';
 
 /** What the appointment form should start with (from a quote, a customer, or blank). */
 export type AppointmentDraft = {

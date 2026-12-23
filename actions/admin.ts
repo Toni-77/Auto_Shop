@@ -10,7 +10,9 @@
 //                   notes, quoteId, customerId, status (scheduled | done | cancelled)
 //   blocked_days    days the shop is closed: id = YYYY-MM-DD, reason
 //   customers       customer cards (see lib/customers.ts)
+//   site/reviews    Google rating, count and reviews shown on the website
 
+import { revalidatePath } from 'next/cache';
 import { FieldValue, Timestamp, type DocumentData } from 'firebase-admin/firestore';
 import { db } from '@/lib/firebase-admin';
 import { AdminAuthError, requireAdmin } from '@/lib/admin-auth-server';
@@ -24,8 +26,10 @@ import {
   str,
   toCustomer,
 } from '@/lib/customers';
+import { STARTING_SETTINGS, reviewsRef } from '@/lib/reviews';
 import {
   LOST_REASONS,
+  MAX_REVIEWS,
   QUOTE_STATUSES,
   type Appointment,
   type AppointmentInput,
@@ -37,6 +41,9 @@ import {
   type HistoryEntry,
   type Overview,
   type QuoteDetail,
+  type ReviewSettings,
+  type ReviewSettingsView,
+  type SavedReview,
   type QuoteSummary,
   type QuoteUpdate,
   type Result,
@@ -700,3 +707,57 @@ export async function adminCountNew(token: string): Promise<Result<number>> {
   });
 }
 
+
+// ---------- website reviews ----------
+
+function toReviewView(d: DocumentData | undefined): ReviewSettingsView {
+  const s = (d ?? STARTING_SETTINGS) as ReviewSettings;
+  return {
+    rating: s.rating,
+    count: s.count,
+    reviews: s.reviews,
+    version: d?.version ?? '',
+    updatedAt: d?.updatedAt ? iso(d.updatedAt) : null,
+    updatedBy: d?.updatedBy ?? '',
+  };
+}
+
+export async function adminGetReviews(token: string): Promise<Result<ReviewSettingsView>> {
+  return run(token, async () => ({ ok: true, data: toReviewView((await reviewsRef().get()).data()) }));
+}
+
+/** Saves the rating, count and whole review list, then refreshes the website. */
+export async function adminSaveReviews(token: string, input: ReviewSettings, version: string): Promise<Result<ReviewSettingsView>> {
+  return run<ReviewSettingsView>(token, async (by) => {
+    const rating = Math.round(Number(input?.rating) * 10) / 10;
+    const count = Number(input?.count);
+    if (!(rating >= 1 && rating <= 5)) return { ok: false, error: 'The rating should be between 1.0 and 5.0.' };
+    if (!Number.isInteger(count) || count < 0 || count > 100000) return { ok: false, error: 'Please check the number of reviews.' };
+    const list = Array.isArray(input.reviews) ? input.reviews : [];
+    if (list.length > MAX_REVIEWS) return { ok: false, error: `You can save up to ${MAX_REVIEWS} reviews. Delete an old one first.` };
+
+    const reviews: SavedReview[] = [];
+    for (const r of list) {
+      const text = typeof r?.text === 'string' ? r.text.trim() : '';
+      const author = str(r?.author, 80).trim();
+      const stars = Number(r?.rating);
+      if (!author) return { ok: false, error: 'Each review needs the reviewer’s name.' };
+      if (!text) return { ok: false, error: `Please paste ${author}’s review.` };
+      if (text.length > 4000) return { ok: false, error: `${author}’s review is too long to save.` };
+      if (!Number.isInteger(stars) || stars < 1 || stars > 5) return { ok: false, error: `Please pick the stars for ${author}.` };
+      if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(r.posted)) return { ok: false, error: `Please pick when ${author} posted.` };
+      reviews.push({ id: str(r.id, 60), author, rating: stars, posted: r.posted, text, hidden: r.hidden === true });
+    }
+
+    const doc = { rating, count, reviews, version: crypto.randomUUID(), updatedAt: Timestamp.now(), updatedBy: by };
+    const saved = await db().runTransaction(async (tx) => {
+      const current = await tx.get(reviewsRef());
+      if ((current.get('version') ?? '') !== version) return false;
+      tx.set(reviewsRef(), doc);
+      return true;
+    });
+    if (!saved) return { ok: false, error: 'Someone else just changed the reviews. Load their version first, then make your change.' };
+    revalidatePath('/');
+    return { ok: true, data: toReviewView(doc) };
+  });
+}
